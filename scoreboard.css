@@ -1564,15 +1564,15 @@ body::before {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 25px !important;
-  height: 25px !important;
-  min-width: 25px !important;
-  min-height: 25px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
   padding: 0 !important;
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 6px !important;
-  font-size: 0.85rem !important;
+  font-size: 0.82rem !important;
   line-height: 1 !important;
   cursor: pointer !important;
   touch-action: manipulation !important;
@@ -1604,6 +1604,176 @@ body::before {
   margin-left: 2px !important;
   vertical-align: middle !important;
   filter: drop-shadow(0 0 4px rgba(255, 77, 79, 0.8)) !important;
+}
+
+/* Compact Red Heart Button beside Skull Button - Midnight Royale */
+.btn-heart {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 6px !important;
+  font-size: 0.78rem !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  user-select: none !important;
+  transition: all 0.15s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.btn-heart:hover {
+  background: rgba(255, 77, 109, 0.12) !important;
+  border-color: rgba(255, 77, 109, 0.4) !important;
+}
+
+.btn-heart:active {
+  transform: scale(0.92) !important;
+}
+
+.btn-heart.active {
+  border: 1.5px solid #ff4d6d !important;
+  background: rgba(255, 77, 109, 0.2) !important;
+  box-shadow: 0 0 8px rgba(255, 77, 109, 0.4) !important;
+  color: #ffffff !important;
+}
+
+.scoring-badges-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: wrap !important;
+}
+
+.heart-target-badge {
+  display: none !important;
+  align-items: center !important;
+  gap: 2px !important;
+  font-size: 0.64rem !important;
+  font-weight: 800 !important;
+  color: #ff859d !important;
+  background: rgba(255, 77, 109, 0.18) !important;
+  border: 1px solid rgba(255, 77, 109, 0.45) !important;
+  padding: 1px 5px !important;
+  border-radius: 4px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+.heart-target-badge.visible {
+  display: inline-flex !important;
+}
+
+.heart-tag {
+  display: inline-block !important;
+  font-size: 0.7rem !important;
+  margin-left: 2px !important;
+  vertical-align: middle !important;
+}
+
+.heart-tag.win {
+  filter: drop-shadow(0 0 4px rgba(255, 77, 109, 0.8)) !important;
+}
+
+.heart-tag.loss {
+  color: #ff859d !important;
+  font-weight: 800 !important;
+}
+
+/* Red Heart Transfer Pop-Up Modal - Midnight Royale */
+.modal-overlay.modal-heart-overlay {
+  z-index: 10050 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  visibility: hidden !important;
+}
+
+.modal-overlay.modal-heart-overlay.open {
+  visibility: visible !important;
+}
+
+.modal-content.modal-heart-content {
+  max-width: 360px !important;
+  width: 100% !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 77, 109, 0.45) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75) !important;
+}
+
+.heart-modal-prompt {
+  font-size: 0.85rem !important;
+  color: var(--mr-text-muted) !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.heart-target-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+}
+
+.heart-target-btn {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 11px 14px !important;
+  background: var(--mr-surface-alt) !important;
+  border: 1px solid var(--mr-border-strong) !important;
+  border-radius: 10px !important;
+  color: #FFFFFF !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.heart-target-btn:hover {
+  background: rgba(255, 77, 109, 0.14) !important;
+  border-color: #ff4d6d !important;
+  box-shadow: 0 0 10px rgba(255, 77, 109, 0.28) !important;
+}
+
+.heart-target-btn:active {
+  transform: scale(0.98) !important;
+}
+
+.heart-target-pill {
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  color: #ff859d !important;
+  background: rgba(255, 77, 109, 0.16) !important;
+  border: 1px solid rgba(255, 77, 109, 0.4) !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
+}
+
+@media (max-width: 400px) {
+  .scoring-player-info {
+    min-width: 88px !important;
+    max-width: 132px !important;
+  }
+  .btn-step {
+    min-width: 34px !important;
+    width: 34px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    font-size: 1.15rem !important;
+  }
+  .tricks-input-box {
+    width: 34px !important;
+    height: 38px !important;
+    font-size: 1.05rem !important;
+  }
 }
 
 /* Quick-Fill Bid Button (Green Tick) - Midnight Royale */
