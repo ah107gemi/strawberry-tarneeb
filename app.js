@@ -74,6 +74,8 @@
 
       penalties: {}, // { [playerId]: boolean }
 
+      heartTransfer: null, // { winnerId: string, targetId: string } | null
+
       completed: false
 
     })),
@@ -171,6 +173,22 @@
   const btnSaveScoring = document.getElementById('btnSaveScoring');
 
   const btnCloseScoringModal = document.getElementById('btnCloseScoringModal');
+
+
+
+  // Heart Transfer Pop-Up Modal Elements
+
+  const modalHeartTransfer = document.getElementById('modalHeartTransfer');
+
+  const heartModalTitleText = document.getElementById('heartModalTitleText');
+
+  const heartTargetList = document.getElementById('heartTargetList');
+
+  const btnCloseHeartModal = document.getElementById('btnCloseHeartModal');
+
+  const btnCancelHeartModal = document.getElementById('btnCancelHeartModal');
+
+  let pendingHeartWinnerId = null;
 
 
 
@@ -279,6 +297,12 @@
               scores: r.scores || {},
 
               penalties: r.penalties || {},
+
+              heartTransfer: (r.heartTransfer && r.heartTransfer.winnerId && r.heartTransfer.targetId)
+                ? { winnerId: r.heartTransfer.winnerId, targetId: r.heartTransfer.targetId }
+                : ((r.heartTransfer && r.heartTransfer.fromId && r.heartTransfer.toId)
+                  ? { winnerId: r.heartTransfer.toId, targetId: r.heartTransfer.fromId }
+                  : null),
 
               completed: !!r.completed
 
@@ -468,7 +492,7 @@
 
    */
 
-  function calculateRoundScore(bid, tricks, roundIndex = null, hasPenalty = false) {
+  function calculateRoundScore(bid, tricks, roundIndex = null, hasPenalty = false, isHeartWinner = false, isHeartTarget = false) {
 
     let standardScore = null;
 
@@ -520,7 +544,15 @@
 
     if (standardScore === null) return null;
 
-    return hasPenalty ? standardScore - 5 : standardScore;
+    let finalScore = standardScore;
+
+    if (hasPenalty) finalScore -= 5;
+
+    if (isHeartWinner) finalScore += 5;
+
+    if (isHeartTarget) finalScore -= 5;
+
+    return finalScore;
 
   }
 
@@ -930,6 +962,12 @@
 
         const hasPenalty = Boolean(roundObj.penalties && roundObj.penalties[player.id]);
 
+        const ht = roundObj.heartTransfer;
+
+        const isHeartWinner = Boolean(ht && ht.winnerId === player.id);
+
+        const isHeartTarget = Boolean(ht && ht.targetId === player.id);
+
 
 
         let cellContent = '';
@@ -942,9 +980,9 @@
 
             <div class="table-score-cell">
 
-              <span class="cell-score-num ${isPos ? 'pos' : 'neg'} num">${isPos ? '+' : ''}${score}${hasPenalty ? ' <span class="penalty-tag" title="-5 Penalty Applied">💀</span>' : ''}</span>
+              <span class="cell-score-num ${isPos ? 'pos' : 'neg'} num">${isPos ? '+' : ''}${score}${hasPenalty ? ' <span class="penalty-tag" title="-5 Penalty Applied">💀</span>' : ''}${isHeartWinner ? ' <span class="heart-tag win" title="Heart Bonus (+5)">❤️</span>' : ''}${isHeartTarget ? ' <span class="heart-tag loss" title="Heart Deduction (-5)">❤️-5</span>' : ''}</span>
 
-              <span class="cell-sub-detail">Bid ${bid ?? '-'} • ${tricks ?? 0}(eat)${hasPenalty ? ' • -5' : ''}</span>
+              <span class="cell-sub-detail">Bid ${bid ?? '-'} • ${tricks ?? 0}(eat)${hasPenalty ? ' • -5' : ''}${isHeartWinner ? ' • ❤️+5' : ''}${isHeartTarget ? ' • ❤️-5' : ''}</span>
 
             </div>
 
@@ -1091,6 +1129,8 @@
         scores: {},
 
         penalties: {},
+
+        heartTransfer: null,
 
         completed: false
 
@@ -1342,7 +1382,13 @@
 
     currentModalRound = Math.min(Math.max(0, roundIndex), TOTAL_ROUNDS - 1);
 
+    if (!state.rounds[currentModalRound].completed && state.rounds[currentModalRound].heartTransfer === undefined) {
 
+      state.rounds[currentModalRound].heartTransfer = null;
+
+    }
+
+    closeHeartTransferModal();
 
     renderScoringModalContent();
 
@@ -1353,6 +1399,8 @@
 
 
   function closeScoringModal() {
+
+    closeHeartTransferModal();
 
     modalScoring.classList.remove('open');
 
@@ -1394,6 +1442,10 @@
 
     if (!roundObj.penalties) roundObj.penalties = {};
 
+    if (roundObj.heartTransfer === undefined) roundObj.heartTransfer = null;
+
+    const ht = roundObj.heartTransfer;
+
     actives.forEach((player) => {
 
       const bid = roundObj.bids[player.id];
@@ -1402,7 +1454,11 @@
 
       const hasPenalty = Boolean(roundObj.penalties[player.id]);
 
-      const score = calculateRoundScore(bid, tricks, currentModalRound, hasPenalty);
+      const isHeartWinner = Boolean(ht && ht.winnerId === player.id);
+
+      const isHeartTarget = Boolean(ht && ht.targetId === player.id);
+
+      const score = calculateRoundScore(bid, tricks, currentModalRound, hasPenalty, isHeartWinner, isHeartTarget);
 
 
 
@@ -1418,13 +1474,21 @@
 
               <button class="btn-penalty ${hasPenalty ? 'active' : ''}" data-action="penalty" data-player-id="${player.id}" title="${hasPenalty ? 'Active -5 Penalty (Click to remove)' : 'Apply -5 Penalty'}" aria-label="Toggle -5 Penalty">💀</button>
 
+              <button class="btn-heart ${isHeartWinner ? 'active' : ''}" data-action="heart" data-player-id="${player.id}" title="${isHeartWinner ? 'Active ❤️ +5 Bonus (Click to remove)' : 'Give ❤️ +5 Heart Transfer'}" aria-label="Toggle Heart Bonus">❤️</button>
+
             </div>
 
-            <span class="scoring-bid-badge num">
+            <div class="scoring-badges-row">
 
-              ${isRound1 ? 'Round 1: +1/trick' : (bid !== null && bid !== undefined ? `Bid: ${bid}` : 'No Bid')}
+              <span class="scoring-bid-badge num">
 
-            </span>
+                ${isRound1 ? 'Round 1: +1/trick' : (bid !== null && bid !== undefined ? `Bid: ${bid}` : 'No Bid')}
+
+              </span>
+
+              <span class="heart-target-badge ${isHeartTarget ? 'visible' : ''}" data-heart-target-badge="${player.id}" title="Heart Transfer Deduction (-5 pts)">❤️ -5</span>
+
+            </div>
 
           </div>
 
@@ -1543,6 +1607,22 @@
       });
     });
 
+    const heartBtns = scoringPlayerList.querySelectorAll('.btn-heart');
+    heartBtns.forEach((btn) => {
+      btn.addEventListener('click', function () {
+        triggerHaptic(15);
+        const pId = this.dataset.playerId;
+        const roundObj = state.rounds[currentModalRound];
+        if (roundObj.heartTransfer && roundObj.heartTransfer.winnerId === pId) {
+          roundObj.heartTransfer = null;
+          updateScoringHeartUI();
+          recalculateAndSaveModalScores();
+        } else {
+          openHeartTransferModal(pId);
+        }
+      });
+    });
+
     const stepBtns = scoringPlayerList.querySelectorAll('.btn-step');
 
     stepBtns.forEach((btn) => {
@@ -1599,6 +1679,128 @@
 
 
 
+  function openHeartTransferModal(winnerPlayerId) {
+
+    const actives = getActivePlayers();
+
+    const winner = actives.find(p => p.id === winnerPlayerId);
+
+    if (!winner || !modalHeartTransfer) return;
+
+
+
+    pendingHeartWinnerId = winnerPlayerId;
+
+    heartModalTitleText.textContent = `Heart Bonus (+5) for ${winner.name}`;
+
+
+
+    const others = actives.filter(p => p.id !== winnerPlayerId);
+
+    heartTargetList.innerHTML = others.map((target) => `
+
+      <button type="button" class="heart-target-btn" data-target-id="${target.id}">
+
+        <span>${escapeHtml(target.name)}</span>
+
+        <span class="heart-target-pill">-5 pts</span>
+
+      </button>
+
+    `).join('');
+
+
+
+    heartTargetList.querySelectorAll('.heart-target-btn').forEach((targetBtn) => {
+
+      targetBtn.addEventListener('click', function () {
+
+        triggerHaptic(18);
+
+        const targetId = this.dataset.targetId;
+
+        applyHeartTransfer(pendingHeartWinnerId, targetId);
+
+      });
+
+    });
+
+
+
+    modalHeartTransfer.classList.add('open');
+
+  }
+
+
+
+  function closeHeartTransferModal() {
+
+    pendingHeartWinnerId = null;
+
+    if (modalHeartTransfer) {
+
+      modalHeartTransfer.classList.remove('open');
+
+    }
+
+  }
+
+
+
+  function applyHeartTransfer(winnerId, targetId) {
+
+    if (!winnerId || !targetId || winnerId === targetId) return;
+
+    const roundObj = state.rounds[currentModalRound];
+
+    roundObj.heartTransfer = { winnerId, targetId };
+
+    closeHeartTransferModal();
+
+    updateScoringHeartUI();
+
+    recalculateAndSaveModalScores();
+
+  }
+
+
+
+  function updateScoringHeartUI() {
+
+    const roundObj = state.rounds[currentModalRound];
+
+    const ht = roundObj.heartTransfer || null;
+
+
+
+    scoringPlayerList.querySelectorAll('.btn-heart').forEach((btn) => {
+
+      const pId = btn.dataset.playerId;
+
+      const isWinner = Boolean(ht && ht.winnerId === pId);
+
+      btn.classList.toggle('active', isWinner);
+
+      btn.title = isWinner ? 'Active ❤️ +5 Bonus (Click to remove)' : 'Give ❤️ +5 Heart Transfer';
+
+    });
+
+
+
+    scoringPlayerList.querySelectorAll('.heart-target-badge').forEach((badge) => {
+
+      const pId = badge.dataset.heartTargetBadge;
+
+      const isTarget = Boolean(ht && ht.targetId === pId);
+
+      badge.classList.toggle('visible', isTarget);
+
+    });
+
+  }
+
+
+
   function recalculateAndSaveModalScores() {
 
     const actives = getActivePlayers();
@@ -1606,6 +1808,8 @@
     const roundObj = state.rounds[currentModalRound];
 
     if (!roundObj.penalties) roundObj.penalties = {};
+
+    const ht = roundObj.heartTransfer || null;
 
 
 
@@ -1617,7 +1821,11 @@
 
       const hasPenalty = Boolean(roundObj.penalties[player.id]);
 
-      const score = calculateRoundScore(bid, tricks, currentModalRound, hasPenalty);
+      const isHeartWinner = Boolean(ht && ht.winnerId === player.id);
+
+      const isHeartTarget = Boolean(ht && ht.targetId === player.id);
+
+      const score = calculateRoundScore(bid, tricks, currentModalRound, hasPenalty, isHeartWinner, isHeartTarget);
 
 
 
@@ -1706,6 +1914,12 @@
     if (currentModalRound < TOTAL_ROUNDS - 1) {
 
       currentModalRound++;
+
+      if (!state.rounds[currentModalRound].completed) {
+
+        state.rounds[currentModalRound].heartTransfer = null;
+
+      }
 
       closeScoringModal();
 
@@ -2279,6 +2493,8 @@
 
       penalties: {},
 
+      heartTransfer: null,
+
       completed: false
 
     }));
@@ -2845,6 +3061,8 @@
 
       if (currentModalRound > 0) {
 
+        closeHeartTransferModal();
+
         currentModalRound--;
 
         renderScoringModalContent();
@@ -2859,9 +3077,51 @@
 
       if (currentModalRound < TOTAL_ROUNDS - 1) {
 
+        closeHeartTransferModal();
+
         currentModalRound++;
 
         renderScoringModalContent();
+
+      }
+
+    });
+
+
+
+    // Heart Transfer Modal
+
+    if (btnCloseHeartModal) {
+
+      btnCloseHeartModal.addEventListener('click', closeHeartTransferModal);
+
+    }
+
+    if (btnCancelHeartModal) {
+
+      btnCancelHeartModal.addEventListener('click', closeHeartTransferModal);
+
+    }
+
+    if (modalHeartTransfer) {
+
+      modalHeartTransfer.addEventListener('click', (e) => {
+
+        if (e.target === modalHeartTransfer) {
+
+          closeHeartTransferModal();
+
+        }
+
+      });
+
+    }
+
+    document.addEventListener('keydown', (e) => {
+
+      if (e.key === 'Escape' && modalHeartTransfer && modalHeartTransfer.classList.contains('open')) {
+
+        closeHeartTransferModal();
 
       }
 
