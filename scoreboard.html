@@ -265,6 +265,30 @@
   </div>
 
   <!-- ==========================================================================
+       MODAL: Red Heart (+5 / -5) Point Transfer Selection
+       ========================================================================== -->
+  <div id="modalHeartTransfer" class="modal-overlay modal-heart-overlay" role="dialog" aria-modal="true" aria-labelledby="heartModalTitleText">
+    <div class="modal-content modal-heart-content">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <span>❤️</span>
+          <span id="heartModalTitleText">Heart Bonus (+5) for Player</span>
+        </h3>
+        <button class="modal-close" id="btnCloseHeartModal" aria-label="Cancel">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="heart-modal-prompt">Choose which player receives -5 points this round:</p>
+        <div id="heartTargetList" class="heart-target-list">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelHeartModal" type="button" class="btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
        MODAL: Table Roster & 4-Player Selection
        ========================================================================== -->
   <div id="modalPlayers" class="modal-overlay" role="dialog" aria-modal="true">
